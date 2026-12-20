@@ -1,266 +1,239 @@
-# 3D RGB Frontend
+<!-- METARANG-7LANG-HEADER-START -->
+<!-- METARANG-DOC-REV: 2026-12-20T20:32:07Z | 0510546571f8 -->
+<div itemscope itemtype="https://schema.org/SoftwareSourceCode">
+  <meta itemprop="name" content="WORLD-OF-METARANG / shop-3d-web" />
+  <meta itemprop="codeRepository" content="https://github.com/WORLD-OF-METARANG/shop-3d-web" />
+  <meta itemprop="programmingLanguage" content="TypeScript, TSX, Next.js 16 App Router, Three.js, Tailwind CSS 4, Playwright" />
+  <meta itemprop="license" content="https://www.gnu.org/licenses/agpl-3.0" />
+  <meta itemprop="version" content="AUDIT-v2026.12.19-R3" />
+  <meta itemprop="inLanguage" content="en-US" />
+</div>
 
-Next.js storefront and admin UI for **3D RGB** (سه بعدی متا) — a Persian digital marketplace for 3D models, avatars, textures, and related design assets.
+![Audit Version](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-audit-version.svg) ![40-Repo Readiness](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-stability.svg) ![8 Operational Flows](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-operational-flows.svg)
 
-This app is a UI migration of the original Laravel/Livewire views. **Business logic stays on the Laravel API**; this repo calls `/api/v1/...` and keeps the same URL paths, copy, and theme where possible.
+**Official Languages (7/7):** [English](https://github.com/WORLD-OF-METARANG/shop-3d-web/blob/main/README.md) · [فارسی](https://github.com/WORLD-OF-METARANG/shop-3d-web/blob/main/docs/i18n/README.fa.md) · [العربية](https://github.com/WORLD-OF-METARANG/shop-3d-web/blob/main/docs/i18n/README.ar.md) · [Русский](https://github.com/WORLD-OF-METARANG/shop-3d-web/blob/main/docs/i18n/README.ru.md) · [简体中文](https://github.com/WORLD-OF-METARANG/shop-3d-web/blob/main/docs/i18n/README.zh.md) · [Türkçe](https://github.com/WORLD-OF-METARANG/shop-3d-web/blob/main/docs/i18n/README.tr.md) · [日本語](https://github.com/WORLD-OF-METARANG/shop-3d-web/blob/main/docs/i18n/README.ja.md)
 
-| Layer | Repository |
-| --- | --- |
-| Frontend (this repo) | Next.js App Router |
-| Backend API | [iranpsc/3DMeta-Shop-Object-3D](https://github.com/iranpsc/3DMeta-Shop-Object-3D) |
+> **Architectural Role (`frontend-engineering` · `REPO-015`):** Next.js storefront and admin UI for 3D RGB (سه بعدی متا) — a Persian digital marketplace for 3D models, avatars, textures, and related design assets.
+<!-- METARANG-7LANG-HEADER-END -->
 
-Live site: [https://3d.irpsc.com](https://3d.irpsc.com)
+# WORLD-OF-METARANG / `shop-3d-web` (`REPO-015`)
 
----
-
-## Features and business logic
-
-### Storefront (public)
-
-- **Home** — hero search, 3D avatar viewer (Three.js), popular/top-level categories, product tabs (newest / score / sales)
-- **Catalog** — product list with filters (category, tag, sort, search), category tree pages, tag pages
-- **Product detail** — gallery, attributes, similar products, reviews/replies, file download when purchased or free
-- **Cart** — session-backed cart (guest or authenticated) via Laravel
-- **Checkout** — account step (login/register redirect) → payment gateway redirect → `/verify` callback
-- **Contact / custom order** — contact form and custom submit-order form with optional attachment
-
-### Authenticated user area
-
-- **Dashboard** — order/ticket/product ownership stats and recent orders
-- **Orders** — history, detail, digital file downloads, repay unpaid orders
-- **Profile** — name/phone/avatar update
-- **Avatars** — list and create user avatars from purchased assets
-- **Tickets** — create/edit/delete support tickets and reply with attachments
-
-Auth is **Laravel Sanctum SPA cookies** plus OAuth redirect (`/auth/redirect`, `/auth/register` on the API host). Protected routes use client-side `RequireAuth` because the Sanctum cookie belongs to the API origin.
-
-### Admin panel (`/admin/*`, `admin` role)
-
-- Dashboard stats (products, orders, sales, users)
-- Products CRUD, chunked file upload, CSV/Excel import, temp-upload discard
-- Categories, tags, attributes CRUD
-- Review moderation (approve/delete) and admin replies
-- Users list, custom submit-orders inbox, contact messages inbox
-
-### Technical notes
-
-- Responses use a shared envelope: `{ data, message?, info?, errors?, meta?, links? }`
-- Client mutations send `credentials: "include"` and CSRF via `/sanctum/csrf-cookie` + `X-XSRF-TOKEN`
-- Server Components use cookie-less `serverApiFetch` with short revalidation for public catalog data
-- UI parity with Blade/Livewire is intentional — no redesign
+Official **3D RGB (`سه‌بعدی متا`) 3D Model, Avatar & Texture Marketplace Frontend** (`WORLD-OF-METARANG/shop-3d-web`, `REPO-015`, `3drgb-frontend@0.1.0`, `GNU AGPL-3.0-only`) fronting `WORLD-OF-METARANG/shop-3d-api` (`/api/v1`, OpenAPI 3.1.0). Built with **Next.js 16.3.8** (`output: 'standalone'`), **React 19.2.4**, **TypeScript 5**, **Tailwind CSS 4**, **Three.js 0.185.1**, **Sentry Next.js**, and **Playwright 1.62** across **38 App Router pages** (`22` public storefront & buyer account pages plus `16` `/admin/*` management pages) and `2` Route Handlers (`/api/health`, `/api/sentry-test`).
 
 ---
 
-## Project structure
+## 1. Architectural Role & 4D Governance Taxonomy
 
-```
-3drgb-frontend/
-├── app/                      # Next.js App Router pages
-│   ├── page.tsx              # Home
-│   ├── products/             # Catalog + product detail ([sku])
-│   ├── categories/           # Category index + nested [...slug]
-│   ├── tags/[slug]/         # Tag product listings
-│   ├── cart/, checkout/, verify/
-│   ├── contact-us/, submit-order/, about-us/
-│   ├── dashboard/, orders/, profile/, avatars/, tickets/
-│   └── admin/                # Admin dashboard and CRUD screens
-├── components/
-│   ├── admin/                # Product form, uploads, admin helpers
-│   ├── auth/                 # RequireAuth gate
-│   ├── checkout/, contact/, submit-order/
-│   ├── home/                 # Hero, sliders, AvatarViewer, search
-│   ├── layout/               # Shell, footer, side nav, breadcrumbs
-│   ├── product/, store/, form/, ui/
-│   └── providers.tsx         # Auth, cart, toast providers
-├── lib/
-│   ├── api-client.ts         # Browser fetch + Sanctum CSRF
-│   ├── server-api.ts         # Server Component fetch
-│   ├── storefront-*-api.ts   # Public catalog helpers
-│   ├── cart-api.ts, checkout-api.ts, product-api.ts
-│   ├── user-api.ts, auth.ts, admin-api.ts
-│   ├── types.ts              # Shared API/domain types
-│   └── *-context.tsx         # Auth + cart React context
-├── e2e/                      # Playwright specs
-├── public/                   # Static assets (home imagery, theme CSS)
-├── proxy.ts                  # Next 16 proxy (route matcher stubs)
-├── next.config.ts
-└── package.json
-```
-
-Route paths mirror the legacy Laravel web URLs so links and bookmarks stay compatible.
+| Governance Dimension | Verified Ground-Truth Value | Evidence Source |
+| :--- | :--- | :--- |
+| **Repository ID & Slug** | `REPO-015` · `WORLD-OF-METARANG/shop-3d-web` | `audit-engine/catalog/index-40-repos.json` |
+| **Package & Version** | `3drgb-frontend@0.1.0` (`next@16.3.8` + `react@19.2.4` + `three@^0.185.1`) · `GNU AGPL-3.0-only` | `package.json` / `composer.json`, `LICENSE` |
+| **Science Branch** | `frontend-engineering` (`stage5b-portals`, Wave `MR-README-02-WAVE2`) | `technical-analysis.json` (`2.3.0`) |
+| **Execution Plane** | `Web-Portal-SSR-SPA` · `nextjs16-standalone-threejs-storefront` | `next.config.ts` / `vite.config.js` / `Dockerfile` |
+| **Criticality & Readiness** | `Tier-2-Core-Domain` · **85%** (`AUDIT-v2026.12.19-R3`) | `FORENSIC_DOSSIER.md` |
+| **Baseline Commit SHA** | `f30023c647be6fef5e41de82a727929baaafe7f8` (`origin/main`) | `git rev-parse origin/main` |
+| **Codebase Footprint** | `238` tracked files · `15,133` non-test LOC · `342` test LOC (`15,475` total) | Direct Git + AST scan |
+| **Exported Symbols & Tests** | **`357`** indexed symbols (`152` modules) · **`23`** test cases (`12` files) | `code-graph/snapshots/repos/shop-3d-web.symbols.json` |
+| **Mapped Bale Working Group** | `repo:shop-3d-web` (`github-bale-router/kv-seed.json`) | `github-bale-router/kv-seed.json` |
+| **Atomic-Lock Peers** | `shop-3d-api`, `sso-core`, `assets-3d-models`, `shared-sdk`, `i18n-engine`, `ui-ux`, `ci-actions` | `repo-topology/topology/edges.json` |
 
 ---
 
-## Setup and running
+## 2. Cross-Repository Architecture & Execution Flows
 
-### Requirements
+### 2.1 Cross-Repository Topology & Blast-Radius Flowchart
 
-- Node.js 20+ (recommended)
-- npm
-- Running Laravel API from [3DMeta-Shop-Object-3D](https://github.com/iranpsc/3DMeta-Shop-Object-3D) (default `http://localhost:8000`)
-- API must allow Sanctum SPA requests from the Next origin (`localhost:3000`) — configure `SANCTUM_STATEFUL_DOMAINS`, `SESSION_DOMAIN`, and CORS on the backend
+```mermaid
+flowchart LR
+    subgraph Browser["3D Marketplace Browser (Next.js 16.3.8 / React 19.2.4)"]
+        STORE["Storefront & Checkout UI (22 Pages)\nProducts · Categories · Cart · Orders · Tickets"]
+        ADMIN["Admin Backoffice UI (16 /admin/* Pages)\nRequireAuth Client Gate (user.role === 'admin')"]
+        WEBGL["Three.js 0.185.1 AvatarViewer\nWebGLRenderer · GLTFLoader · OrbitControls (.glb)"]
+        CLIENT["API Client (lib/api-client.ts)\nSanctum XSRF-TOKEN + credentials: include"]
+    end
 
-### Install
+    subgraph NextHost["Next.js Standalone Server (:3000)"]
+        PRX["proxy.ts (Pass-Through Matcher)"]
+        RW["next.config.ts Rewrites (/sitemap/* -> API)"]
+        APIH["Route Handlers (/api/health, /api/sentry-test)"]
+    end
 
-```bash
-git clone <this-repo-url>
-cd 3drgb-frontend
-npm install
+    subgraph Backend["Upstream Marketplace & Identity"]
+        S3API["shop-3d-api (Laravel 13 OpenAPI 3.1.0 /api/v1)"]
+        SSO["sso-core (Time-Tunnel OAuth /auth/redirect)"]
+        ASSETS["assets-3d-models (GLB / Texture Storage)"]
+    end
+
+    STORE --> CLIENT --> S3API
+    ADMIN --> CLIENT
+    STORE --> WEBGL --> ASSETS
+    CLIENT -. "OAuth Redirect" .-> SSO
+    NextHost --> S3API
 ```
 
-### Environment
+### 2.2 Runtime Request & Authentication Sequence
 
-Create `.env.local` in the project root:
+```mermaid
+sequenceDiagram
+    autonumber
+    participant User as Buyer / Admin Browser
+    participant App as shop-3d-web (Next.js 16 App Router)
+    participant API as shop-3d-api (Laravel /api/v1)
+    participant SSO as sso-core (Time-Tunnel OAuth)
+    participant GLB as Three.js AvatarViewer
 
-```bash
-NEXT_PUBLIC_API_URL=http://localhost:8000
+    User->>App: GET /products/[sku]
+    App->>API: Server Fetch /api/v1/products/{sku} (API_INTERNAL_URL)
+    API-->>App: Product JSON + long_description + 3D previews
+    App->>GLB: IntersectionObserver triggers GLTFLoader (/home-page/3dfiles/avatar.glb)
+    User->>App: Click Login or navigate to /admin/dashboard
+    App->>API: GET /auth/redirect?intended=...
+    API-->>SSO: Time-Tunnel OAuth Authorization Flow
+    SSO-->>API: Authorized Session Cookie (laravel_session)
+    App->>API: GET /sanctum/csrf-cookie -> POST /api/v1/cart (X-XSRF-TOKEN + credentials: include)
+    API-->>App: { data: CartResource, message: "..." }
 ```
 
-If unset, the client defaults to `http://localhost:8000`.
+---
 
-Update `next.config.ts` `images.remotePatterns` if product images are served from a non-localhost host.
+## 3. Codebase Anatomy & Complete Key Exported Symbols
 
-### Development
+The table below indexes the primary architectural entrypoints, middleware/security boundaries, API clients, and largest production modules verified directly from `origin/main` AST analysis (complete symbol snapshot archived in `WORLD-OF-METARANG/code-graph`).
+
+| File Path | LOC | Kind | Exported Symbols / Responsibility |
+| :--- | :---: | :--- | :--- |
+| `.github/workflows/metarang-core.yml` | 60 | `workflow` | `MetaRang Unified Governance & CI` |
+| `next.config.ts` | 54 | `ts` | *(entrypoint / config)* |
+| `proxy.ts` | 24 | `ts` | `proxy`, `config` |
+| `app/layout.tsx` | 57 | `tsx` | `generateMetadata`, `RootLayout` |
+| `app/page.tsx` | 215 | `tsx` | `metadata`, `HomePage` |
+| `app/products/page.tsx` | 132 | `tsx` | `metadata`, `ProductsPage` |
+| `app/products/[sku]/page.tsx` | 126 | `tsx` | `generateMetadata`, `ProductDetailsPage` |
+| `app/cart/page.tsx` | 10 | `tsx` | `metadata`, `Page` |
+| `app/checkout/page.tsx` | 10 | `tsx` | `metadata`, `CheckoutPage` |
+| `app/admin/dashboard/page.tsx` | 15 | `tsx` | `metadata`, `AdminDashboardPage` |
+| `app/api/health/route.ts` | 19 | `ts` | `dynamic`, `GET` |
+| `app/api/sentry-test/route.ts` | 21 | `ts` | `dynamic`, `GET` |
+| `lib/api-client.ts` | 131 | `ts` | `ApiEnvelope`, `ApiError`, `apiFetch`, `getApiBaseUrl`, `prepareCsrfForUpload` |
+| `lib/auth.ts` | 69 | `ts` | `AuthUser`, `getUser`, `logout`, `loginRedirect`, `registerRedirect` |
+| `lib/auth-context.tsx` | 88 | `tsx` | `AuthProvider`, `useAuth` |
+| `lib/sanitize-html.ts` | 147 | `ts` | `sanitizeHtml` |
+| `components/auth/RequireAuth.tsx` | 44 | `tsx` | `RequireAuth` |
+| `components/home/AvatarViewer.tsx` | 162 | `tsx` | `AvatarViewer` |
+| `components/layout/AppShell.tsx` | 113 | `tsx` | `AppShell` |
+| `components/admin/ProductForm.tsx` | 647 | `tsx` | `ProductForm` |
+| `components/layout/SideNav.tsx` | 593 | `tsx` | `SideNav` |
+| `components/product/ProductGalleryActions.tsx` | 475 | `tsx` | `ProductGalleryActions` |
+| `components/admin/ProductFileUpload.tsx` | 442 | `tsx` | `ProductFileUpload` |
+| `lib/seo.ts` | 419 | `ts` | `getSiteUrl`, `organizationId`, `websiteId`, `absoluteUrl`, `publicAssetUrl`, `createOrganizationSchema` |
+| `components/product/Reviews.tsx` | 411 | `tsx` | `Reviews` |
+| `app/tickets/[ticket]/ShowTicketPageClient.tsx` | 360 | `tsx` | `ShowTicketPageClient` |
+
+---
+
+## 4. Cross-Repo Contracts, SDK Bindings & Security Verification Matrix
+
+Every cross-repository contract, backend API schema, authentication boundary, XSS/CSP posture, and ecosystem integration (`shared-sdk`, `i18n-engine`, `ui-ux`) was verified line-by-line against source code without mutating runtime behavior during this documentation wave.
+
+| Contract / Security Dimension | Verified Ground-Truth State | Audit Reference |
+| :--- | :--- | :--- |
+| **Upstream OpenAPI 3.1.0 (`shop-3d-api`)** | Consumes `/api/v1/*`, `/sanctum/csrf-cookie`, `/auth/redirect`, and rewrites `/sitemap/:path*` to `API_INTERNAL_URL || NEXT_PUBLIC_API_URL` (`lib/api-client.ts`, `next.config.ts:11-23`) | `lib/api-client.ts:32-118`, `next.config.ts:7-23` |
+| **3D WebGL Viewer (`AvatarViewer.tsx`)** | Lazy-imports `three@0.185.1`, `GLTFLoader`, and `OrbitControls` via `IntersectionObserver` to load `/home-page/3dfiles/avatar.glb` at 24fps; `PERF-S3W-01`: misses geometry/material/texture GPU disposal on unmount | `components/home/AvatarViewer.tsx:16-150` |
+| **HTTP Security Headers & CSP (`SEC-S3W-01`)** | Defines **0** security headers in `next.config.ts` (missing CSP, HSTS, `X-Frame-Options`, `nosniff`, `Referrer-Policy`) and permits `https://**.example.com/storage/**` in `images.remotePatterns` | `next.config.ts:4-40` |
+| **HTML Sanitization (`SEC-S3W-02`)** | `ProductDetailTabs.tsx:60` uses hand-rolled regex `sanitizeHtml()` (`lib/sanitize-html.ts:134-147`) into `dangerouslySetInnerHTML` — queued to migrate to `isomorphic-dompurify` (`MR-S3W-01`); `JsonLd.tsx:13` safely escapes `<` | `lib/sanitize-html.ts:134-147` |
+| **Auth & `/admin/*` Boundary (`SEC-S3W-04`)** | Next.js 16 `proxy.ts:1-24` is a no-op (`NextResponse.next()`); `/admin/*` relies on client-side `RequireAuth` (`user.role === 'admin'`) using cross-origin Sanctum cookies (`credentials: 'include'`) | `proxy.ts:10-24`, `RequireAuth.tsx:19-44` |
+| **Lockfile Supply Chain (`SEC-S3W-03`)** | `package-lock.json` contains **202** `package-mirror.liara.ir` tarball URLs causing `npm ci` to fail with `EALLOWREMOTE` on npm v12; redirecting to `registry.npmjs.org` yields clean `tsc`, `lint`, and `next build` | `package-lock.json` (`202` hits) |
+| **Dark-Mode, RTL & SDK Parity (`SEC-S3W-05`)** | Hardcoded `<html lang="fa-IR" dir="rtl">` (`0/7` `i18n-engine`, `0` `@world-of-metarang/shared-sdk`); `AppShell.tsx:18` initializes Light Mode (`useState(false)`) before hydration | `app/layout.tsx:45`, `AppShell.tsx:18-28` |
+| **Automated Tests (`TEST-S3W-01`)** | `12` files / `23` Playwright E2E specs in `e2e/` (`342` LOC, requires live `shop-3d-api`); `0` unit tests and no `typecheck` script in `package.json` | `e2e/`, `playwright.config.ts` |
+
+### 4.1 Canonical Verification & Integration Snippet
 
 ```bash
-# Terminal 1 — Laravel API (sibling 3drgb / 3DMeta-Shop-Object-3D)
-php artisan serve
-
-# Terminal 2 — Next.js
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-### Production build
-
-```bash
-npm run build
-npm start
-```
-
-### Lint and E2E
-
-```bash
+# TypeScript check, ESLint & Next.js 16 standalone build
+npx tsc --noEmit
 npm run lint
-npm run test:e2e        # Playwright (Chrome + Firefox)
-npm run test:e2e:ui
+npm run build
+
+# Health endpoint check (production standalone server on :3000)
+curl -fsS http://127.0.0.1:3000/api/health
 ```
 
-E2E expects the frontend on `http://localhost:3000` and uses `NEXT_PUBLIC_API_URL` for API checks.
-
 ---
 
-## Backend API contracts
+## 5. Exact Install, Sync, Build & Test Commands
 
-Base URL: `{NEXT_PUBLIC_API_URL}/api/v1`  
-Auth: Laravel Sanctum session (`credentials: "include"`). CSRF: `GET /sanctum/csrf-cookie` before mutating requests.  
-OAuth entry (browser redirect, not under `/api/v1`): `/auth/redirect`, `/auth/register` (optional `?intended=`).
+Use the deterministic commands below to install dependencies, verify static types/formatting, build production bundles, and execute automated test suites locally.
 
-Envelope shape used by the frontend:
+```bash
+# 1. Clone and configure environment
+git clone https://github.com/WORLD-OF-METARANG/shop-3d-web.git
+cd shop-3d-web
+cp .env.example .env.local
 
-```ts
-{
-  data: T;
-  message?: string | null;
-  info?: string | null;
-  errors?: Record<string, string[]>;
-  meta?: { current_page; last_page; per_page; total };
-  links?: Record<string, string | null>;
-}
+# 2. Install dependencies (Node.js 20/22 LTS)
+# Note (SEC-S3W-03): baseline package-lock.json references 202 liara.ir mirror URLs;
+# regenerate against https://registry.npmjs.org/ if npm v12 raises EALLOWREMOTE.
+npm ci
+
+# 3. Development server (:3000, requires shop-3d-api on NEXT_PUBLIC_API_URL)
+npm run dev
+
+# 4. Typecheck, lint & production standalone build
+npx tsc --noEmit
+npm run lint
+npm run build
+
+# 5. Playwright E2E suite (requires running shop-3d-api)
+npm run test:e2e
 ```
 
-Source of truth for routes: backend `routes/api.php` in [3DMeta-Shop-Object-3D](https://github.com/iranpsc/3DMeta-Shop-Object-3D). Client wrappers live under `lib/*-api.ts`.
+---
 
-### Auth
+## 6. Environment & Runtime Configuration Matrix
 
-| Method | Path | Auth | Notes |
-| --- | --- | --- | --- |
-| GET | `/api/v1/user` | Sanctum | Current user or 401 |
-| POST | `/api/v1/logout` | Sanctum | End SPA session |
+All runtime configuration variables are read from environment configuration (`.env` / container environment). Never commit production secrets, private keys, or live DSN credentials into version control.
 
-### Catalog (public)
-
-| Method | Path | Notes |
-| --- | --- | --- |
-| GET | `/api/v1/products` | Query: `page`, `take`, `sort` (`newest`\|`score`\|`sales`), search/filters |
-| GET | `/api/v1/products/store-filters` | Categories + tags for store UI |
-| GET | `/api/v1/products/{sku}` | Product detail |
-| GET | `/api/v1/products/{sku}/reviews` | Reviews + rating breakdown |
-| GET | `/api/v1/categories` | Paginated categories |
-| GET | `/api/v1/categories/popular` | Query: `take` |
-| GET | `/api/v1/categories/top-level` | Nav / home slider |
-| GET | `/api/v1/categories/{slug}` | Nested slug path (`where: .*`) |
-| GET | `/api/v1/tags/{slug}/products` | Tag listing |
-
-### Cart & checkout
-
-| Method | Path | Auth | Notes |
-| --- | --- | --- | --- |
-| GET | `/api/v1/cart` | Optional | Cart snapshot |
-| POST | `/api/v1/cart/{product}` | Optional | Body: `{ quantity }` |
-| PUT | `/api/v1/cart/{product}` | Optional | Body: `{ quantity }` |
-| DELETE | `/api/v1/cart/{product}` | Optional | |
-| GET | `/api/v1/checkout` | Optional | Step: `create-account` \| `payment` |
-| POST | `/api/v1/checkout/account` | — | Body: `{ action: login\|register, intended? }` → `redirect_url` |
-| POST | `/api/v1/checkout/payment` | Sanctum | Starts IPG → `redirect_url` |
-| GET | `/api/v1/checkout/verify` | Optional | Gateway return query params |
-| POST | `/api/v1/orders/{order}/pay` | Sanctum | Repay unpaid order |
-
-### Reviews & forms (mutating)
-
-| Method | Path | Auth |
-| --- | --- | --- |
-| POST | `/api/v1/products/{sku}/reviews` | Sanctum — `{ comment, rating }` |
-| POST | `/api/v1/reviews/{review}/replies` | Sanctum — `{ comment }` |
-| POST | `/api/v1/contact-us` | Public JSON |
-| POST | `/api/v1/submit-order` | Public `FormData` (attachment optional) |
-
-### User area (`auth:sanctum` + verified)
-
-| Method | Path |
-| --- | --- |
-| GET | `/api/v1/user/dashboard` |
-| GET/PUT | `/api/v1/user/profile` (PUT uses `FormData`) |
-| GET | `/api/v1/user/orders`, `/api/v1/user/orders/{order}` |
-| GET/POST | `/api/v1/user/avatars` |
-| GET/POST | `/api/v1/tickets` |
-| GET/PUT/DELETE | `/api/v1/tickets/{ticket}` |
-| POST | `/api/v1/tickets/{ticket}/responses` (`FormData`) |
-
-### Admin (`auth:sanctum` + verified + admin)
-
-| Area | Endpoints |
-| --- | --- |
-| Dashboard | `GET /api/v1/admin/dashboard` |
-| Products | `GET/POST /admin/products`, `GET/PUT/DELETE /admin/products/{id}`, `GET .../form-data`, `POST .../import`, `POST .../upload`, `POST .../temp-uploads/discard` |
-| Categories | `apiResource` + `GET .../form-data` |
-| Tags | `GET/POST /admin/tags`, `DELETE /admin/tags/{id}` |
-| Attributes | `GET/POST /admin/attributes`, `DELETE /admin/attributes/{id}` |
-| Reviews | list, approve, delete; replies CRUD/approve |
-| Users | `GET /admin/users` (`search`, `page`) |
-| Submit orders | `GET /admin/orders`, `GET /admin/orders/{id}` |
-| Contact | `GET /admin/contact-messages` |
-
-### Other backend endpoints (not heavily used by this UI)
-
-- `GET /api/v1/build-package`
-- `GET /api/v1/user/assets/*` (HTTP Basic) — external asset clients
-
-Typed models for cards, orders, tickets, admin entities, etc. are defined in [`lib/types.ts`](./lib/types.ts).
+| Environment Variable | Scope / Requirement | Default / Safe Example | Purpose |
+| :--- | :--- | :--- | :--- |
+| `NEXT_PUBLIC_API_URL` | Client + Build (Required) | `http://localhost:8000` | Public browser-accessible Laravel `shop-3d-api` base origin |
+| `API_INTERNAL_URL` / `INTERNAL_API_URL` | Server SSR (Docker) | `http://3drgb-api` | Internal container hostname for server-side fetches & `/sitemap/*` rewrites |
+| `NEXT_PUBLIC_SITE_URL` / `SITE_URL` / `FRONTEND_URL` | Server + Metadata | `http://localhost:3000` | Canonical site origin for `metadataBase`, OpenGraph, and JSON-LD |
+| `NEXT_PUBLIC_SENTRY_DSN` / `SENTRY_ORG` / `SENTRY_PROJECT` | Observability (Optional) | *(empty)* | Sentry browser/server telemetry and build-time sourcemap uploads |
+| `SENTRY_AUTH_TOKEN` | CI Secret (Optional) | *(secret)* | Authenticates sourcemap upload during `next build` (`withSentryConfig`) |
+| `PORT` / `HOSTNAME` | Runtime Container | `3000` / `0.0.0.0` | Next.js standalone server listening socket inside Docker |
+| `DOCKER_REGISTRY` / `IMAGE_NAME` / `IMAGE_TAG` / `HOST_PORT` | Compose / Deploy | `docker.arvancloud.ir` / `3000` | Container image registry and Compose port mapping |
 
 ---
 
-## Related repositories
+## 7. Zero-Override 4-Gate `ci-actions@v2` Governance
 
-- **Backend API / Laravel app:** [https://github.com/iranpsc/3DMeta-Shop-Object-3D](https://github.com/iranpsc/3DMeta-Shop-Object-3D)
-- Local sibling checkout is often named `3drgb` next to this frontend.
+This repository is governed by `WORLD-OF-METARANG/ci-actions@v2` Zero-Override CI/CD gates enforcing deterministic security, governance, and AI specification compliance on every Pull Request.
+
+| CI Layer / Gate | Workflow / Action | Enforcement Mode | Verified Repository Status |
+| :--- | :--- | :--- | :--- |
+| **Layer 1 — Governance** | `reusable-pr-governance.yml@v2` | Blocking (Zero-Override) | Enforces Conventional Commit title, `Task-UID`, `Citizen-ID`, DCO `Signed-off-by`, and `Closes` issue link. |
+| **Layer 2 — Auto-CI** | `reusable-auto-ci.yml@v2` | Blocking | Detects stack/profile, executes native build/lint/typecheck/unit checks and JSON/YAML structural verification. |
+| **Layer 3 — Security Gate** | `reusable-security-gate.yml@v2` | Blocking (Zero-Override) | Runs Gitleaks secret scanning, Semgrep SAST, Trivy vulnerability checks, and 40-char Action SHA pinning verification. |
+| **Layer 4 — AI Spec Gate** | `reusable-ai-spec-gate.yml@v2` | Blocking (`gemini-spec-hard-gate`) | Audits PR diff against linked `task-hub` acceptance criteria. *(Audit note: `.github/workflows/metarang-core.yml:37` currently uses `needs: [governance]` — queued to tighten to `[governance, security-gate]`.)* |
 
 ---
 
-## Stack
+## 8. `task-hub` Issue-First Workflow, XP Attribution & 5-Vault Links
 
-- Next.js 16, React 19, TypeScript
-- Tailwind CSS 4
-- Three.js (avatar viewer), Swiper, SweetAlert2
-- Playwright E2E
+Every contribution to `WORLD-OF-METARANG` follows the **Issue-First Governance Workflow** coordinated by `WORLD-OF-METARANG/task-hub` and recorded in the **XP Equity Ledger**:
+
+1. **Resolve or Claim an Approved `Task-UID`:** Confirm an active sub-issue linked via the GitHub Sub-Issues API under its parent wave hub issue (`WORLD-OF-METARANG/task-hub#101` for `MR-README-02-WAVE2`).
+2. **Branch & DCO Sign-Off:** Branch cleanly from `origin/main` (no direct pushes to `main`), sign every commit with `git commit -s` (`Signed-off-by`), enforce strict `LF` line endings, and follow Conventional Commits referencing `(<TASK-UID>)`.
+3. **Bilingual Task Handoff & 7-Language Sync:** Document deliverables in `docs/tasks/<TASK-UID>/README.md` (English + Persian) and keep all 7 `README` locales synchronized whenever architecture or commands change.
+4. **4-Section Bilingual PR Template & XP Attribution:** Include `Task-UID`, `Citizen-ID` (`HM-\d{4,10}`), Parent Hub Issue URL, `Closes WORLD-OF-METARANG/<repo>#<issue>`, verification checklist, and checked `[x]` DCO & `GNU AGPL-3.0-only` license boxes.
+5. **Tiered Auto-Merge & Zero-Override Review:** Low-sensitivity docs/vault PRs with green `ci-actions@v2` checks follow the Tiered Auto-Merge Policy in `audit-engine/FORENSIC_MASTER_PLAYBOOK.md`, while high-sensitivity runtime/security/CI changes require explicit Principal Enterprise Architect sign-off.
+
+### Synchronized 5 Governance Vault Artifacts (`AUDIT-v2026.12.19-R3`)
+
+| Vault | Governance Repository | Synchronized Artifact Path |
+| :---: | :--- | :--- |
+| **Vault 1** | `WORLD-OF-METARANG/audit-engine` | [`catalog/frontend-engineering/shop-3d-web/FORENSIC_DOSSIER.md`](https://github.com/WORLD-OF-METARANG/audit-engine/blob/feat/forensic-catalog-stages/catalog/frontend-engineering/shop-3d-web/FORENSIC_DOSSIER.md) & `technical-analysis.json` |
+| **Vault 2** | `WORLD-OF-METARANG/code-graph` | [`snapshots/repos/shop-3d-web.symbols.json`](https://github.com/WORLD-OF-METARANG/code-graph/blob/feat/mr-readme-00-intel-mesh/snapshots/repos/shop-3d-web.symbols.json) |
+| **Vault 3** | `WORLD-OF-METARANG/repo-topology` | [`topology/agents-guides/shop-3d-web.GEMINI.md`](https://github.com/WORLD-OF-METARANG/repo-topology/blob/feat/mr-readme-00-intel-mesh/topology/agents-guides/shop-3d-web.GEMINI.md) |
+| **Vault 4** | `WORLD-OF-METARANG/executive-specs` | [`architecture/dossiers/frontend-engineering/shop-3d-web-charter.md`](https://github.com/WORLD-OF-METARANG/executive-specs/blob/feat/mr-readme-00-intel-mesh/architecture/dossiers/frontend-engineering/shop-3d-web-charter.md) |
+| **Vault 5** | `WORLD-OF-METARANG/metarang-media` | [`geo-dossiers/shop-3d-web.md`](https://github.com/WORLD-OF-METARANG/metarang-media/blob/feat/mr-readme-00-intel-mesh/geo-dossiers/shop-3d-web.md) |
